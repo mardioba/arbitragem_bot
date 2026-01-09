@@ -6,12 +6,17 @@ import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
+# --- DEFINIÇÃO DE CAMINHOS ABSOLUTOS ---
+BASE_DIR = "/home/mardio/arbitragem_bot"
+DB_PATH = os.path.join(BASE_DIR, "database/arbitragem.db")
+ENV_PATH = os.path.join(BASE_DIR, ".env")
 # Carregar variáveis do .env (para pegar a BANCA_INICIAL)
-load_dotenv()
+load_dotenv(ENV_PATH)
 BANCA_INICIAL = float(os.getenv("BANCA_INICIAL", 50.0))
 
 # Configuração da Página
-st.set_page_config(page_title="Arbitragem Bot - Torre de Controle", layout="wide")
+st.set_page_config(
+    page_title="Arbitragem Bot - Torre de Controle", layout="wide")
 
 
 # --- SISTEMA DE AUTENTICAÇÃO ---
@@ -24,7 +29,8 @@ def check_password():
         return True
 
     st.title("🔒 Acesso Restrito")
-    password = st.text_input("Digite a senha para acessar o Robô:", type="password")
+    password = st.text_input(
+        "Digite a senha para acessar o Robô:", type="password")
 
     # Busca a senha definida no seu secrets.toml
     if st.button("Entrar"):
@@ -43,17 +49,21 @@ if not check_password():
 # --- FUNÇÕES DE DADOS ---
 def get_data(table):
     try:
-        conn = sqlite3.connect("database/arbitragem.db")
-        df = pd.read_sql_query(f"SELECT * FROM {table} ORDER BY timestamp DESC", conn)
+        # Usando o caminho absoluto definido acima
+        conn = sqlite3.connect(DB_PATH)
+        df = pd.read_sql_query(
+            f"SELECT * FROM {table} ORDER BY timestamp DESC", conn)
         conn.close()
         return df
-    except:
+    except Exception as e:
+        # Opcional: st.sidebar.error(f"Erro ao ler {table}: {e}")
         return pd.DataFrame()
 
 
 # --- CÁLCULOS FINANCEIROS ---
 df_trades = get_data("trade_logs")
-lucro_acumulado = df_trades["profit_estimated"].sum() if not df_trades.empty else 0.0
+lucro_acumulado = df_trades["profit_estimated"].sum(
+) if not df_trades.empty else 0.0
 banca_atual = BANCA_INICIAL + lucro_acumulado
 
 # --- DASHBOARD ---
