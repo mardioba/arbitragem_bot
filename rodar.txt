@@ -1,0 +1,4 @@
+#Inicie o Bot (Coleta e Execução)
+python main.py
+#interface
+streamlit run web/app.py
